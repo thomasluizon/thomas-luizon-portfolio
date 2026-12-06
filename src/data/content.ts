@@ -165,12 +165,12 @@ export const content: Record<Locale, LocaleContent> = {
       subtitle: "An AI that tracks habits.",
       roleValue: "Founder & solo developer",
       intro:
-        "I built Orbit for adults who know what they want to do but struggle to keep a routine. Astra puts AI on the main path, helping people track and adjust habits with less admin.",
+        "I built Orbit for adults who know what they want to do but struggle to keep a routine. Orbit is the AI on the main path: you tell it what you did, and it tracks and adjusts your habits with less admin.",
       pillars: [
         {
-          label: "Astra",
+          label: "AI",
           title: "A request becomes an action",
-          body: "Describe the habit you want to build. Astra proposes the change so you can review it before saving. AI is part of the routine, from the first request.",
+          body: "Describe the habit you want to build. Orbit proposes the change so you can review it before saving. AI is part of the routine, from the first request.",
         },
         {
           label: "Routines",
@@ -189,8 +189,8 @@ export const content: Record<Locale, LocaleContent> = {
         },
       ],
       stackLabel: "Built with",
-      previewAlt: "Orbit website demo showing Astra proposing a morning walk for approval",
-      previewCaption: "Product demo from useorbit.org",
+      previewAlt: "Orbit on Android logging a walk and moving two habits, waiting for approval",
+      previewCaption: "Orbit on Android",
       links: {
         play: "Get it on Google Play",
         app: "Open the web app",
@@ -297,12 +297,12 @@ export const content: Record<Locale, LocaleContent> = {
       subtitle: "Uma IA que acompanha seus hábitos.",
       roleValue: "Fundador e desenvolvedor solo",
       intro:
-        "Criei o Orbit para adultos que sabem o que querem fazer, mas têm dificuldade para manter uma rotina. A Astra coloca a IA no caminho principal e ajuda a registrar e ajustar hábitos com menos trabalho.",
+        "Criei o Orbit para adultos que sabem o que querem fazer, mas têm dificuldade para manter uma rotina. O Orbit é a IA no caminho principal: você conta o que fez, e ele registra e ajusta seus hábitos com menos trabalho.",
       pillars: [
         {
-          label: "Astra",
+          label: "IA",
           title: "Um pedido vira uma ação",
-          body: "Descreva o hábito que quer criar. A Astra propõe a mudança para você revisar antes de salvar. A IA participa da rotina desde o primeiro pedido.",
+          body: "Descreva o hábito que quer criar. O Orbit propõe a mudança para você revisar antes de salvar. A IA participa da rotina desde o primeiro pedido.",
         },
         {
           label: "Rotinas",
@@ -321,8 +321,8 @@ export const content: Record<Locale, LocaleContent> = {
         },
       ],
       stackLabel: "Feito com",
-      previewAlt: "Demonstração do site do Orbit com a Astra propondo uma caminhada para aprovação",
-      previewCaption: "Demonstração do produto em useorbit.org",
+      previewAlt: "Orbit no Android registrando uma caminhada e mudando dois hábitos, aguardando aprovação",
+      previewCaption: "Orbit no Android",
       links: {
         play: "Baixe no Google Play",
         app: "Abrir o app web",
