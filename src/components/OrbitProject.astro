@@ -1,0 +1,47 @@
+---
+import { Image } from "astro:assets";
+import preview from "../assets/orbit/orbit-app.png";
+import { orbit } from "../data/site";
+import { say } from "../data/text";
+import OrbitLockup from "./OrbitLockup.astro";
+import Title from "./Title.astro";
+
+const pillars = [
+  { title: "orbit.0.title", body: "orbit.0.body" },
+  { title: "orbit.1.title", body: "orbit.1.body" },
+  { title: "orbit.2.title", body: "orbit.2.body" },
+  { title: "orbit.3.title", body: "orbit.3.body" },
+] as const;
+---
+
+<section id="projects" class="shot light orbit">
+  <div class="in stage">
+    <canvas id="c-orbit" aria-hidden="true"></canvas>
+    <div class="duo">
+      <div>
+        <div class="logo" role="img" aria-label="Orbit" translate="no"><OrbitLockup /></div>
+        <p class="role" data-t="orbit.role">{say("orbit.role")}</p>
+        <Title text="orbit.title" />
+        <p class="lead" data-t="orbit.intro">{say("orbit.intro")}</p>
+        <div class="actions">
+          <a class="pill" href={orbit.play} target="_blank" rel="noopener" data-t="orbit.play">{say("orbit.play")}</a>
+          <a class="pill line" href={orbit.app} target="_blank" rel="noopener" data-t="orbit.app">{say("orbit.app")}</a>
+          <a class="site" href={orbit.url} target="_blank" rel="noopener">useorbit.org</a>
+        </div>
+      </div>
+      <div class="device">
+        <i class="pin"></i>
+        <Image src={preview} alt={say("orbit.alt")} data-alt="orbit.alt" width={668} format="webp" quality={90} loading="lazy" />
+      </div>
+    </div>
+    <div class="four">
+      {pillars.map(({ title, body }, i) => (
+        <article class="card" data-pillar={i}>
+          <i class="pin"></i>
+          <h3 data-t={title}>{say(title)}</h3>
+          <p data-t={body}>{say(body)}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

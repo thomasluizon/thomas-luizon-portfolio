@@ -1,0 +1,26 @@
+---
+import { say } from "../data/text";
+import Title from "./Title.astro";
+
+const rules = [
+  { title: "principles.0.title", body: "principles.0.body" },
+  { title: "principles.1.title", body: "principles.1.body" },
+  { title: "principles.2.title", body: "principles.2.body" },
+  { title: "principles.3.title", body: "principles.3.body" },
+] as const;
+---
+
+<section id="principles" class="shot dark principles">
+  <div class="in">
+    <Title class="mid" text="principles.title" />
+    <div class="four">
+      {rules.map(({ title, body }, i) => (
+        <article class="card rise" style={`--d:${i % 2}`}>
+          <canvas id={`c-rule-${i}`} aria-hidden="true"></canvas>
+          <h3 data-t={title}>{say(title)}</h3>
+          <p data-t={body}>{say(body)}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

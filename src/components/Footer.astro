@@ -1,0 +1,23 @@
+---
+import { getImage } from "astro:assets";
+import profile from "../assets/images/profile.png";
+import { site } from "../data/site";
+import { say } from "../data/text";
+
+const face = await getImage({ src: profile, width: 114, height: 114, format: "webp", quality: 86 });
+---
+
+<footer class="dark" data-nav="contact">
+  <div class="foot">
+    <a class="name" href="#hero" aria-label={say("nav.home")} data-label="nav.home" translate="no">
+      <img src={face.src} alt="" width="38" height="38" loading="lazy" />{site.name}
+    </a>
+    <p data-t="foot.place">{say("foot.place")}</p>
+    <a href={site.github} target="_blank" rel="noopener">GitHub</a>
+    <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <a href="#hero" data-t="foot.top">{say("foot.top")}</a>
+  </div>
+</footer>
+<button id="motion" type="button" hidden aria-pressed="false" aria-label={say("motion.pause")} data-label="motion.pause">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/><path d="M8 5l11 7-11 7z"/></svg>
+</button>

@@ -1,26 +1,26 @@
 ---
 import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
-import Navbar from "../components/Navbar.astro";
-import Projects from "../components/Projects.astro";
-import { content, defaultLocale } from "../data/content";
+import OrbitProject from "../components/OrbitProject.astro";
+import Principles from "../components/Principles.astro";
+import Proof from "../components/Proof.astro";
+import Stack from "../components/Stack.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const copy = content[defaultLocale];
 ---
 
-<BaseLayout title={copy.meta.title} description={copy.meta.description}>
-  <a href="#main-content" class="skip-link" data-copy="ui.skipToContent">
-    {copy.ui.skipToContent}
-  </a>
-
-  <Navbar copy={copy} />
-
-  <main id="main-content">
-    <Hero copy={copy} />
-    <About copy={copy} />
-    <Projects copy={copy} />
-    <Contact copy={copy} />
+<BaseLayout>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Proof />
+    <About />
+    <Stack />
+    <Principles />
+    <OrbitProject />
+    <Contact />
   </main>
+  <Footer />
 </BaseLayout>

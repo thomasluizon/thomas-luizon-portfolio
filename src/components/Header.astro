@@ -1,0 +1,26 @@
+---
+import { getImage } from "astro:assets";
+import profile from "../assets/images/profile.png";
+import { site } from "../data/site";
+import { say } from "../data/text";
+
+const face = await getImage({ src: profile, width: 114, height: 114, format: "webp", quality: 86 });
+const links = [
+  { href: "#about", key: "nav.about" },
+  { href: "#principles", key: "nav.principles" },
+  { href: "#projects", key: "nav.projects" },
+] as const;
+---
+
+<a class="skip" href="#main" data-t="skip">{say("skip")}</a>
+<header id="top" class="dark high">
+  <a class="name" href="#hero" aria-label={say("nav.home")} data-label="nav.home" translate="no">
+    <img src={face.src} alt="" width="38" height="38" />{site.name}
+  </a>
+  <nav id="menu" aria-label={say("nav.main")} data-label="nav.main">
+    {links.map(({ href, key }) => <a href={href} data-t={key}>{say(key)}</a>)}
+  </nav>
+  <button id="lang" type="button" aria-label={say("nav.lang")} data-label="nav.lang">PT</button>
+  <a class="pill plain" href="#contact" data-t="nav.contact">{say("nav.contact")}</a>
+  <button id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label={say("nav.menu")} data-label="nav.menu"><i></i><i></i></button>
+</header>
