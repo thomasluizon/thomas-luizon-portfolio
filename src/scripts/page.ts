@@ -81,6 +81,9 @@ form.onsubmit = async (e) => {
   send.disabled = true;
   label("form.sending");
   report();
+  // The service can deliver the message and answer much later, or never. Then the page cannot say that it failed.
+  let slow = false;
+  const patience = setTimeout(() => { slow = true; report("form.slow"); }, 12000);
   try {
     const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
     // The service can answer 200 and refuse the message in the body.
@@ -91,9 +94,10 @@ form.onsubmit = async (e) => {
     tell("sent");
   } catch (error) {
     console.error(error);
-    report("form.error");
-    tell("wrong");
+    report(slow ? "form.slow" : "form.error");
+    if (!slow) tell("wrong");
   } finally {
+    clearTimeout(patience);
     send.disabled = false;
     label("form.send");
   }

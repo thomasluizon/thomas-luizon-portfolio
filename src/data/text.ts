@@ -102,6 +102,7 @@ const text = {
   "form.invalid": ["Fill in your name, a valid email and a message.", "Preencha seu nome, um e-mail válido e a mensagem."],
   "form.sending": ["Sending...", "Enviando..."],
   "form.success": ["Message sent. I'll get back to you soon.", "Mensagem enviada. Te respondo em breve."],
+  "form.slow": ["This is taking longer than usual. If you don't hear back from me, email me directly.", "Está demorando mais que o normal. Se eu não responder, me mande um e-mail direto."],
   "form.error": ["The form could not be submitted right now. Please email me directly.", "Não consegui enviar o formulário agora. Se puder, me mande um e-mail direto."],
 
   "foot.place": ["São Paulo, Brazil", "São Paulo, Brasil"],
