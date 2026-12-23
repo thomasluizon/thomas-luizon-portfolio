@@ -1,0 +1,21 @@
+---
+import { say } from "../data/text";
+
+const facts = [
+  { big: "proof.0.big", small: "proof.0.small" },
+  { big: "proof.1.big", small: "proof.1.small" },
+  { big: "proof.2.big", small: "proof.2.small" },
+  { big: "proof.3.big", small: "proof.3.small" },
+] as const;
+---
+
+<section id="proof" class="shot light proof" data-nav="hero">
+  <div class="in stage">
+    <canvas id="c-proof" aria-hidden="true"></canvas>
+    <ul>
+      {facts.map(({ big, small }) => (
+        <li><i class="pin"></i><h3 data-t={big}>{say(big)}</h3><p data-t={small}>{say(small)}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>

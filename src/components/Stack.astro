@@ -1,0 +1,29 @@
+---
+import { chips, say } from "../data/text";
+import Title from "./Title.astro";
+
+const layers = [
+  { name: "stack.0.name", list: "stack.0.list", tone: "#ED773E" },
+  { name: "stack.1.name", list: "stack.1.list", tone: "#9076E4" },
+  { name: "stack.2.name", list: "stack.2.list", tone: "#5C8DF0" },
+  { name: "stack.3.name", list: "stack.3.list", tone: "#5CBB80" },
+] as const;
+---
+
+<section id="stack" class="shot light stack" data-nav="about">
+  <div class="in">
+    <Title class="mid" text="stack.title" />
+    <div class="duo">
+      <canvas id="c-stack" aria-hidden="true"></canvas>
+      <div>
+        {layers.map(({ name, list, tone }, i) => (
+          <button class="layer" type="button" data-layer={i} aria-pressed={i === 0 ? "true" : "false"} style={`--tone:${tone}`}>
+            <b data-t={name}>{say(name)}</b>
+            <span class="chips" data-chips={list}>{chips(list).map((chip) => <i>{chip}</i>)}</span>
+          </button>
+        ))}
+        <p class="hint" data-t="stack.hint">{say("stack.hint")}</p>
+      </div>
+    </div>
+  </div>
+</section>

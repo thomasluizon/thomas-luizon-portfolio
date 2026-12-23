@@ -7,6 +7,7 @@
   "author": "Thomas Luizon <thomaslrgregorio@gmail.com>",
   "scripts": {
     "dev": "astro dev",
+    "check": "astro check",
     "build": "astro build",
     "preview": "astro preview"
   },
@@ -16,7 +17,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
     "astro": "^6.1.9",
-    "gsap": "^3.13.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",

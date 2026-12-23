@@ -1,35 +1,35 @@
 ---
-import type { LocaleContent } from "../data/content";
-import { siteConfig } from "../data/site";
-import ContactForm from "./ContactForm.astro";
-import SocialLinks from "./SocialLinks.astro";
-
-interface Props {
-  copy: LocaleContent;
-}
-
-const { copy } = Astro.props;
+import { site } from "../data/site";
+import { say } from "../data/text";
+import Title from "./Title.astro";
 ---
 
-<section id="contact" class="page-section contact-section" data-section="contact">
-  <div class="section-shell split-shell contact-shell">
-    <aside class="section-rail">
-      <span>04</span>
-      <span data-copy="contact.label">{copy.contact.label}</span>
-    </aside>
-
-    <div class="section-main contact-copy" data-reveal>
-      <h2 class="section-title" data-copy="contact.title">{copy.contact.title}</h2>
-      <p class="section-intro" data-copy="contact.body">{copy.contact.body}</p>
-      <div class="contact-direct">
-        <span data-copy="contact.emailLabel">{copy.contact.emailLabel}</span>
-        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+<section id="contact" class="shot sun">
+  <div class="in duo">
+    <div>
+      <canvas id="c-letter" aria-hidden="true"></canvas>
+      <Title text="contact.title" />
+      <p class="lead" data-t="contact.body">{say("contact.body")}</p>
+      <div class="mail">
+        <a id="address" href={`mailto:${site.email}`}>{site.email}</a>
+        <button id="copy" class="pill line" type="button" data-t="contact.copy">{say("contact.copy")}</button>
       </div>
-      <SocialLinks includeEmail={true} className="contact-socials" />
+      <div class="social">
+        <a class="pill ink" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a class="pill ink" href={site.github} target="_blank" rel="noopener">GitHub</a>
+      </div>
     </div>
-
-    <div class="contact-form-wrap" data-reveal>
-      <ContactForm copy={copy} />
-    </div>
+    <form id="form" class="rise" action={site.formAction} method="POST">
+      <input class="trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="hidden" name="_subject" value={site.formSubject} />
+      <label for="name" data-t="form.name">{say("form.name")}</label>
+      <input id="name" name="name" autocomplete="name" required placeholder={say("form.name.hint")} data-hint="form.name.hint" />
+      <label for="email" data-t="form.email">{say("form.email")}</label>
+      <input id="email" name="email" type="email" autocomplete="email" required placeholder={say("form.email.hint")} data-hint="form.email.hint" />
+      <label for="message" data-t="form.message">{say("form.message")}</label>
+      <textarea id="message" name="message" rows="5" required placeholder={say("form.message.hint")} data-hint="form.message.hint"></textarea>
+      <button id="send" class="pill" type="submit" data-t="form.send">{say("form.send")}</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>

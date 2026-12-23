@@ -1,29 +1,14 @@
 ---
-import type { LocaleContent } from "../data/content";
+import { say } from "../data/text";
+import Title from "./Title.astro";
 
-interface Props {
-  copy: LocaleContent;
-}
-
-const { copy } = Astro.props;
+const paragraphs = ["about.0", "about.1", "about.2"] as const;
 ---
 
-<section id="about" class="page-section" data-section="about">
-  <div class="section-shell about-shell">
-    <div class="section-main about-copy">
-      <div class="about-heading" data-reveal>
-        <p class="section-kicker" data-copy="about.question">{copy.about.question}</p>
-        <h2 class="section-title" data-copy="about.title">{copy.about.title}</h2>
-      </div>
-      <div class="about-card text-stack" data-reveal>
-        {
-          copy.about.narrative.map((paragraph, index) => (
-            <p data-copy={`about.narrative.${index}`}>
-              {paragraph}
-            </p>
-          ))
-        }
-      </div>
-    </div>
+<section id="about" class="shot dark about">
+  <div class="in"><Title class="mid" text="about.title" /></div>
+  <canvas id="c-path" aria-hidden="true"></canvas>
+  <div class="in three">
+    {paragraphs.map((key) => <p data-t={key}>{say(key)}</p>)}
   </div>
 </section>
