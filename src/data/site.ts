@@ -12,4 +12,5 @@ export const orbit = {
   url: "https://useorbit.org/",
   app: "https://app.useorbit.org/",
   play: "https://play.google.com/store/apps/details?id=org.useorbit.app",
+  appStore: "https://apps.apple.com/app/id6831372835",
 } as const;
