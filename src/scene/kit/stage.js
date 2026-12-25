@@ -50,12 +50,8 @@ export class View {
       room = [Math.max(width, room[0]), Math.max(height, room[1])];
       gl.setSize(room[0], room[1], false);
     }
-    this.aspect = width / height;
     this.pose(t, this);
-    camera.aspect = this.aspect;
-    // A tall frame keeps the width of the subject: the lens opens until `wide` fits.
-    const fit = lens.wide ? Math.max(1, lens.wide / this.aspect) : 1;
-    camera.fov = (2 * Math.atan(Math.tan((lens.fov * Math.PI) / 360) * fit) * 180) / Math.PI;
+    camera.aspect = width / height;
     camera.position.set(...lens.from);
     camera.lookAt(...lens.to);
     camera.updateProjectionMatrix();

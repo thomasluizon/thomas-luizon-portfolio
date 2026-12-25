@@ -18,19 +18,19 @@ const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }`;
 const fragmentShader = /* glsl */ `
-  uniform vec3 tone; uniform vec3 shade; uniform float edge; uniform float opacity;
+  uniform vec3 tone; uniform vec3 shade; uniform float edge;
   varying vec3 vSide;
   void main() {
     vec3 side = normalize(vSide) * (gl_FrontFacing ? 1.0 : -1.0);
     float lit = dot(side, normalize(vec3(-0.46, 0.62, 0.64)));
-    gl_FragColor = vec4(mix(shade, tone, smoothstep(edge - 0.02, edge + 0.02, lit)), opacity);
+    gl_FragColor = vec4(mix(shade, tone, smoothstep(edge - 0.02, edge + 0.02, lit)), 1.0);
   }`;
 
 /** colours: [tone, shade]. edge: where the darker tone starts, from -1 to 1. */
-export function paint([tone, shade], { edge = 0.16, opacity = 1, ...options } = {}) {
+export function paint([tone, shade], { edge = 0.16, ...options } = {}) {
   return new THREE.ShaderMaterial({
-    uniforms: { tone: { value: new THREE.Color(tone) }, shade: { value: new THREE.Color(shade) }, edge: { value: edge }, opacity: { value: opacity } },
-    vertexShader, fragmentShader, transparent: opacity < 1, ...options,
+    uniforms: { tone: { value: new THREE.Color(tone) }, shade: { value: new THREE.Color(shade) }, edge: { value: edge } },
+    vertexShader, fragmentShader, ...options,
   });
 }
 
@@ -61,16 +61,13 @@ export const INKS = {
 export const DARK = { body: ["#F4F4F6", "#CFCFD4"], eyes: "#09090B" };
 export const LIGHT = { body: ["#2B2B31", "#131316"], eyes: "#FAFAFA" };
 
-/** A soft shadow of a rounded box, or of an ellipse with `round`. It lies on the page behind a thing, or under it on the ground. */
-export function softShadow({ width, height, radius = 0, blur = 0.5, round = false }) {
+/** A soft shadow of an ellipse. It lies on the page behind a thing, or under it on the ground. */
+export function softShadow({ width, height, blur }) {
   const reach = blur * 2.2;
   const material = new THREE.ShaderMaterial({
-    uniforms: { box: { value: new THREE.Vector2(width / 2, height / 2) }, radius: { value: radius }, blur: { value: blur }, opacity: { value: 0.2 } },
+    uniforms: { box: { value: new THREE.Vector2(width / 2, height / 2) }, blur: { value: blur }, opacity: { value: 0.2 } },
     vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: round
-      ? "varying vec2 vAt; uniform vec2 box; uniform float blur; uniform float opacity; void main() { float r = length(vAt / (box + blur * 2.2)); gl_FragColor = vec4(vec3(0.0), opacity * pow(max(0.0, 1.0 - r), 1.6)); }"
-      : `varying vec2 vAt; uniform vec2 box; uniform float radius; uniform float blur; uniform float opacity;
-         void main() { vec2 q = abs(vAt) - box + radius; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius; gl_FragColor = vec4(vec3(0.0), opacity * smoothstep(blur * 2.0, -blur * 1.2, d)); }`,
+    fragmentShader: "varying vec2 vAt; uniform vec2 box; uniform float blur; uniform float opacity; void main() { float r = length(vAt / (box + blur * 2.2)); gl_FragColor = vec4(vec3(0.0), opacity * pow(max(0.0, 1.0 - r), 1.6)); }",
     transparent: true, depthWrite: false,
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width + reach * 2, height + reach * 2), material);

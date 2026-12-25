@@ -184,7 +184,7 @@ new Stage("c-stack", {
       pile.add(layer);
       return layer;
     });
-    const shadow = stage.add(softShadow({ width: 3.4, height: 0.9, blur: 0.6, round: true }));
+    const shadow = stage.add(softShadow({ width: 3.4, height: 0.9, blur: 0.6 }));
     shadow.material.uniforms.opacity.value = 0.3;
     let changed = 0;
     let from = [1, 0, 0, 0];
