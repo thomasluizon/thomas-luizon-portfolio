@@ -1,12 +1,12 @@
 // The stage and the things of the portfolio. One unit of a scene is a number of pixels, so a thing can stand on a real part of the page.
 // Every thing has its middle at 0, and `foot` is the distance from the middle to the ground.
-import { View, calm, time } from "./kit/stage.js";
+import { View, calm } from "./kit/stage.js";
 import { THREE, at, box, group, lathe, mesh, plate, print, smooth, solid, sphere, tube } from "./kit/solids.js";
 import { Orbit } from "./kit/engine/mascot.js";
 import { clamp, ease, mix, ring, span, spring } from "./kit/engine/motion.js";
 import { DARK, INKS, LIGHT, paint, showFront, softShadow } from "./kit/engine/paint.js";
 
-export { THREE, at, calm, clamp, ease, group, mix, plate, print, ring, solid, span, spring, time, DARK, INKS, LIGHT, paint, softShadow };
+export { THREE, at, calm, clamp, ease, group, mix, plate, ring, span, spring, DARK, INKS, LIGHT, paint, softShadow };
 
 // ---------------------------------------------------------------- the stage
 const mouse = { x: 0, y: 0, at: -1e9 };
@@ -45,7 +45,7 @@ export class Stage {
           this.unit = unit(this.wide, this.high);
           this.w = this.wide / this.unit; this.h = this.high / this.unit;
           this.box = this.canvas.getBoundingClientRect();
-          this.t = this.hold ?? (this.view.entered || calm || time.fixed !== null ? now : 0);
+          this.t = this.hold ?? (this.view.entered || calm ? now : 0);
           const passed = this.t - (this.last ?? this.t);
           this.last = this.t;
           this.step = passed > 0 ? Math.min(passed, 0.05) : passed < 0 ? 0.016 : 0;
@@ -143,13 +143,13 @@ export function tour(s, stops, { air = 0.46, high = 1.1 } = {}) {
   const [to, from] = [stops[i], stops[Math.max(0, i - 1)]];
   const fly = to.air ?? air;
   const go = to.t - fly;
-  if (!i) return { at: to.at, squash: 1, i, since: s - to.t };
-  if (s < go) return { at: from.at, squash: 1 - 0.2 * ease.out(span(s, go - 0.2, go)), i, since: s - to.t };
+  if (!i) return { at: to.at, squash: 1 };
+  if (s < go) return { at: from.at, squash: 1 - 0.2 * ease.out(span(s, go - 0.2, go)) };
   if (s < to.t) {
     const k = span(s, go, to.t);
-    return { at: arc(from.at, to.at, to.high ?? high, k), squash: 1 + 0.12 * Math.abs(1 - 2 * k), i, since: s - to.t };
+    return { at: arc(from.at, to.at, to.high ?? high, k), squash: 1 + 0.12 * Math.abs(1 - 2 * k) };
   }
-  return { at: to.at, squash: settle(s - to.t), i, since: s - to.t };
+  return { at: to.at, squash: settle(s - to.t) };
 }
 export const arc = (from, to, high, k) => [mix(from[0], to[0], k), mix(from[1], to[1], k) + 4 * high * k * (1 - k), 0];
 
@@ -273,7 +273,7 @@ export function envelope() {
   const flap = group(cutout(shape([[-w + 0.02, 0], [w - 0.02, 0], [0, -1.2]]), 0.08, ["#45454E", "#26262B"], 0.02));
   const lines = [0.62, 0.38, 0.14, -0.1].map((y, i) => at(plate(i === 3 ? 1.2 : 1.95, 0.085, 0.04, 0.03, i ? INKS.grey : INKS.orange, 0.005), 0, y, 0.05));
   const letter = group(plate(2.55, 1.85, 0.1, 0.05, INKS.white, 0.01), lines);
-  const g = group(back, letter, front, flap, at(ball(0.001, INKS.orange), 0, 0, 0));
+  const g = group(back, letter, front, flap);
   g.show = (open, out, written) => {
     flap.position.set(0, h - 0.02, mix(0.21, -0.12, span(open, 0.45, 0.6)));
     flap.rotation.x = -Math.PI * open;

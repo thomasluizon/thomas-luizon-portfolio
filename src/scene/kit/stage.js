@@ -1,5 +1,5 @@
 // One WebGL renderer draws every scene of a page. Each scene copies its frame to its own 2D canvas, so a page holds many
-// scenes with one context. A scene is a pure function of time, so the film renderer and the page draw the same frame.
+// scenes with one context.
 import * as THREE from "three";
 
 THREE.ColorManagement.enabled = false;
@@ -33,20 +33,10 @@ export class View {
     this.density = density;
     this.still = still;
     this.start = performance.now();
-    this.pointer = [0, 0];
     this.build = build;
     canvas.view = this;
     views.add(this);
     seen.observe(canvas);
-  }
-
-  restart() { this.start = performance.now(); this.drawn = false; }
-
-  /** Takes the scene off the page. `keep` holds the geometries that other scenes share. */
-  drop(keep = new Set()) {
-    views.delete(this);
-    seen.unobserve(this.canvas);
-    this.scene.traverse((part) => { if (part.geometry && !keep.has(part.geometry)) { part.geometry.dispose(); part.material.dispose?.(); } });
   }
 
   draw(t) {
@@ -78,19 +68,15 @@ export class View {
   }
 }
 
-export const time = { fixed: null };
 function loop(now) {
   let built = false;
   for (const view of views) {
-    if (!view.near && time.fixed === null) continue;
+    if (!view.near) continue;
     // The first picture of a scene makes its solids, which is slow. One scene for each picture of the page keeps a scroll smooth.
-    if (!view.pose && time.fixed === null) { if (built) continue; built = true; }
-    if (time.fixed !== null) view.draw(time.fixed);
-    else if (!calm) view.draw((now - view.start) / 1000);
+    if (!view.pose) { if (built) continue; built = true; }
+    if (!calm) view.draw((now - view.start) / 1000);
     else if (!view.drawn || view.canvas.width !== Math.round(view.canvas.clientWidth * Math.min(devicePixelRatio, view.density))) { view.draw(view.still); view.drawn = true; }
   }
   requestAnimationFrame(loop);
 }
 export const run = () => requestAnimationFrame(loop);
-/** The film renderer calls this for one exact frame. */
-export const drawAt = (t) => { time.fixed = t; views.forEach((v) => v.draw(t)); };
