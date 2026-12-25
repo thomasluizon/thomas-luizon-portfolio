@@ -55,11 +55,11 @@ export function repaint(material, [tone, shade]) {
 export const INKS = {
   white: ["#F1F2F6", "#C7C9D3"], cream: ["#F4F4F6", "#C9C9CC"], grey: ["#B4B5BC", "#8F8F93"], ink: ["#34343B", "#1A1A1D"],
   orange: ["#ED773E", "#C4530F"], yellow: ["#F7BE45", "#DB952B"], blue: ["#5C8DF0", "#3C66C6"], sky: ["#B5DAF8", "#85B9E8"],
-  water: ["#6FB1F2", "#4A8FD8"], green: ["#5CBB80", "#378D5C"], purple: ["#9076E4", "#6C51C2"], clay: ["#E59466", "#C26E40"], soil: ["#5A4238", "#43302A"],
+  green: ["#5CBB80", "#378D5C"], purple: ["#9076E4", "#6C51C2"],
 };
-/** The two worlds: the page, the words, the accent word and Orbit in each one. */
-export const DARK = { paper: "#09090B", words: "#F4F4F6", accent: "#ED773E", body: ["#F4F4F6", "#CFCFD4"], eyes: "#09090B", shadow: 0.5 };
-export const LIGHT = { paper: "#FAFAFA", words: "#1A1A1D", accent: "#C4530F", body: ["#2B2B31", "#131316"], eyes: "#FAFAFA", shadow: 0.2 };
+/** Orbit in each of the two worlds. */
+export const DARK = { body: ["#F4F4F6", "#CFCFD4"], eyes: "#09090B" };
+export const LIGHT = { body: ["#2B2B31", "#131316"], eyes: "#FAFAFA" };
 
 /** A soft shadow of a rounded box, or of an ellipse with `round`. It lies on the page behind a thing, or under it on the ground. */
 export function softShadow({ width, height, radius = 0, blur = 0.5, round = false }) {

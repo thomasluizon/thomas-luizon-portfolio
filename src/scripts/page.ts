@@ -121,7 +121,6 @@ if (!calm) {
 
 // ---------------------------------------------------------------- the drawings come after the words. Without WebGL the page stays whole.
 import("../scene/scenes.js").then(({ pause }) => {
-  document.documentElement.classList.add("drawn");
   if (calm) return;
   const button = $("motion");
   button.hidden = false;

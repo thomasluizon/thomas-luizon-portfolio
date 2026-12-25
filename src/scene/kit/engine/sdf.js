@@ -3,31 +3,12 @@ import * as THREE from "three";
 
 const len = Math.hypot;
 export const sphere = (r, [cx, cy, cz] = [0, 0, 0]) => (x, y, z) => len(x - cx, y - cy, z - cz) - r;
-export const ellipsoid = ([a, b, c], [cx, cy, cz] = [0, 0, 0]) => (x, y, z) => {
-  const [px, py, pz] = [x - cx, y - cy, z - cz];
-  const k0 = len(px / a, py / b, pz / c);
-  const k1 = len(px / (a * a), py / (b * b), pz / (c * c));
-  return k1 === 0 ? -Math.min(a, b, c) : (k0 * (k0 - 1)) / k1;
-};
 export const box = ([a, b, c], r = 0, [cx, cy, cz] = [0, 0, 0]) => (x, y, z) => {
   const qx = Math.abs(x - cx) - a + r;
   const qy = Math.abs(y - cy) - b + r;
   const qz = Math.abs(z - cz) - c + r;
   return len(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
 };
-export const capsule = (a, b, r, r2 = r) => {
-  const d = b.map((v, i) => v - a[i]);
-  const dd = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-  return (x, y, z) => {
-    const h = Math.min(1, Math.max(0, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / dd));
-    return len(x - a[0] - d[0] * h, y - a[1] - d[1] * h, z - a[2] - d[2] * h) - (r + (r2 - r) * h);
-  };
-};
-export const plane = ([nx, ny, nz], offset) => {
-  const l = len(nx, ny, nz);
-  return (x, y, z) => (x * nx + y * ny + z * nz) / l - offset;
-};
-export const union = (...parts) => (x, y, z) => Math.min(...parts.map((f) => f(x, y, z)));
 export const smooth = (k, ...parts) => (x, y, z) => {
   let d = parts[0](x, y, z);
   for (let i = 1; i < parts.length; i += 1) {
@@ -37,22 +18,6 @@ export const smooth = (k, ...parts) => (x, y, z) => {
   }
   return d;
 };
-export const cut = (k, solid, tool) => (x, y, z) => {
-  const a = solid(x, y, z);
-  const b = -tool(x, y, z);
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.max(a, b) + h * h * k * 0.25;
-};
-export const both = (k, a, b) => cut(k, a, (x, y, z) => -b(x, y, z));
-export const move = (f, [dx, dy, dz]) => (x, y, z) => f(x - dx, y - dy, z - dz);
-export const turn = (f, axis, angle) => {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  if (axis === "x") return (x, y, z) => f(x, c * y + s * z, -s * y + c * z);
-  if (axis === "y") return (x, y, z) => f(c * x - s * z, y, s * x + c * z);
-  return (x, y, z) => f(c * x + s * y, -s * x + c * y, z);
-};
-export const shell = (f, thickness) => (x, y, z) => Math.abs(f(x, y, z)) - thickness;
 
 /** Surface nets: one vertex in each cell that the surface crosses, then two steps onto the real surface. */
 export function mesh(f, { min, max, cell = 0.02 }) {
