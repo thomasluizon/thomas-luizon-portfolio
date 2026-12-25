@@ -18,17 +18,25 @@ export const css = (e, name, value) => { const memo = (e.memo ??= {}); if (memo[
 export const stages = {};
 /** The field of view of every scene, in degrees. */
 const FOV = 16;
-/** Stops every scene on its picture, and starts each one again from there. */
+/** The seconds in which the things of a scene come in. */
+const ENTRANCE = 1.5;
+/**
+ * Stops every scene on a full picture, and starts each one again from there. A scene on the screen stops on the picture that the
+ * person sees, or at the end of its entrance. The drawn time of any other scene is old, so it stops at the time that it would have
+ * now, and never before its still time.
+ */
 export function pause(on) {
   for (const s of Object.values(stages)) {
-    if (on) s.hold = s.t ?? 0;
+    const { near, entered, start, still } = s.view;
+    if (on && near && entered) s.hold = Math.max(s.t ?? 0, Math.min(still, ENTRANCE));
+    else if (on) s.hold = Math.max(entered ? (performance.now() - start) / 1000 : 0, still);
     else { s.view.start = performance.now() - (s.hold ?? 0) * 1000; s.hold = undefined; }
   }
 }
 
 const turned = new THREE.Euler();
 export class Stage {
-  /** unit(width, height): the pixels of one unit. act(stage): makes the things and returns pose(t). still: the time that calm mode shows. */
+  /** unit(width, height): the pixels of one unit. act(stage): makes the things and returns pose(t). still: the time that calm mode shows, and the first time where a pause stops a scene off the screen. */
   constructor(id, { world = DARK, unit, act, still = 1, density = 2 }) {
     this.canvas = document.getElementById(id);
     this.world = world;
