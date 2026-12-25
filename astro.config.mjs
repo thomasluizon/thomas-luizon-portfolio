@@ -1,8 +1,9 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { site } from "./src/data/site.ts";
 
 export default defineConfig({
-  site: "https://thomas-luizon-portfolio.vercel.app",
+  site: site.url,
   devToolbar: {
     enabled: false,
   },
