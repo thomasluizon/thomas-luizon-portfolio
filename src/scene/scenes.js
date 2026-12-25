@@ -189,10 +189,16 @@ new Stage("c-stack", {
     let changed = 0;
     let from = [1, 0, 0, 0];
     let now = [1, 0, 0, 0];
-    talk.addEventListener("layer", () => { from = now; changed = stage.t ?? 0; });
+    const SETTLED = 3;
+    talk.addEventListener("layer", () => {
+      from = now;
+      // A paused scene has no time for the change, so the layer is open at once. Calm mode draws only when a scene asks for it.
+      changed = (stage.t ?? 0) - (stage.hold === undefined ? 0 : SETTLED);
+      stage.view.drawn = false;
+    });
     return (t) => {
       const d = t - changed;
-      if (!stack.held && !calm && stage.hold === undefined && d > 3) openLayer((stack.open + 1) % 4);
+      if (!stack.held && !calm && stage.hold === undefined && d > SETTLED) openLayer((stack.open + 1) % 4);
       const k = calm ? 1 : spring(t - changed, { hertz: 1.7, damping: 0.62 });
       now = from.map((v, i) => mix(v, i === stack.open ? 1 : 0, k));
       const enter = calm ? 1 : spring(t, { hertz: 1.4, damping: 0.6 });
