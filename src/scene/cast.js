@@ -16,6 +16,8 @@ const seen = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIn
 export const css = (e, name, value) => { const memo = (e.memo ??= {}); if (memo[name] === value) return; memo[name] = value; e.style.setProperty(name, value); };
 
 export const stages = {};
+/** The field of view of every scene, in degrees. */
+const FOV = 16;
 /** Stops every scene on its picture, and starts each one again from there. */
 export function pause(on) {
   for (const s of Object.values(stages)) {
@@ -27,16 +29,15 @@ export function pause(on) {
 const turned = new THREE.Euler();
 export class Stage {
   /** unit(width, height): the pixels of one unit. act(stage): makes the things and returns pose(t). still: the time that calm mode shows. */
-  constructor(id, { world = DARK, unit, act, still = 1, density = 2, fov = 16 }) {
+  constructor(id, { world = DARK, unit, act, still = 1, density = 2 }) {
     this.canvas = document.getElementById(id);
     this.world = world;
     this.front = [];
     this.mind = 0;
     this.hand = [0, 0];
-    this.fov = fov;
     stages[id] = this;
     this.view = new View(this.canvas, {
-      still, density, camera: { fov, from: [0, 0, 10], to: [0, 0, 0] },
+      still, density, camera: { fov: FOV, from: [0, 0, 10], to: [0, 0, 0] },
       build: (scene) => {
         this.scene = scene;
         const pose = act(this);
@@ -49,8 +50,8 @@ export class Stage {
           const passed = this.t - (this.last ?? this.t);
           this.last = this.t;
           this.step = passed > 0 ? Math.min(passed, 0.05) : passed < 0 ? 0.016 : 0;
-          const far = this.h / 2 / Math.tan((this.fov * Math.PI) / 360);
-          Object.assign(this.view.lens, { fov: this.fov, from: [0, 0, far] });
+          const far = this.h / 2 / Math.tan((FOV * Math.PI) / 360);
+          this.view.lens.from = [0, 0, far];
           this.touch();
           pose(this.t, this);
           this.front.forEach((g) => g.visible && showFront(g, this.view.lens));
@@ -66,7 +67,7 @@ export class Stage {
   orbit() { const o = new Orbit(); this.thing(o.group); return o; }
   /** A soft shadow under a thing that stands on a light page. */
   ground(width = 1) {
-    const s = this.add(softShadow({ width: width * 0.9, height: 0.08, blur: 0.26, round: true }));
+    const s = this.add(softShadow({ width: width * 0.9, height: 0.08, blur: 0.26 }));
     s.lay = (x, y, high = 0) => { s.position.set(x, y, -0.5); s.scale.setScalar(1 + high * 0.12); s.material.uniforms.opacity.value = 0.36 * Math.max(0, 1 - high / 3); };
     return s;
   }
@@ -130,9 +131,9 @@ export class Stage {
 }
 
 // ---------------------------------------------------------------- how things move
-const lid = (t, start, length = 0.16) => { const s = (t - start) / length; return s <= 0 || s >= 1 ? 0 : s < 0.4 ? ease.soft(s / 0.4) : 1 - ease.soft((s - 0.4) / 0.6); };
+const lid = (t) => { const s = (t - 0.2) / 0.16; return s <= 0 || s >= 1 ? 0 : s < 0.4 ? ease.soft(s / 0.4) : 1 - ease.soft((s - 0.4) / 0.6); };
 /** A blink now and then. */
-export const idle = (t, every = 3.7, shift = 0) => lid((t + shift) % every, 0.2);
+export const idle = (t, every) => lid(t % every);
 /** A thing that lands: flat, then it settles. d: seconds after the landing. */
 export const settle = (d, deep = 0.24) => (d < 0 ? 1 : 1 - deep * Math.exp(-7 * d) * Math.cos(19 * d));
 
@@ -193,10 +194,10 @@ export function phone(glass = INKS.orange) {
   g.rows = rows;
   return stands(g, 0.98);
 }
-export function bubble(inks = INKS.purple) {
+export function bubble() {
   const tail = new THREE.Shape([[-0.5, -0.3], [0.02, -0.4], [-0.62, -0.88]].map(([x, y]) => new THREE.Vector2(x, y)));
   const sign = at(star(0.36), 0.02, 0.04, 0.19);
-  const g = group(plate(1.62, 1.18, 0.42, 0.32, inks, 0.06), cutout(tail, 0.24, inks, 0.03), sign);
+  const g = group(plate(1.62, 1.18, 0.42, 0.32, INKS.purple, 0.06), cutout(tail, 0.24, INKS.purple, 0.03), sign);
   g.sign = sign;
   return stands(g, 0.88);
 }
@@ -221,13 +222,14 @@ export function rocket() {
   return stands(g, 0.8);
 }
 /** A cube with a word on its face. */
-export function cube(word, inks, size = 1.1) {
+export function cube(word, inks) {
+  const size = 1.1;
   const face = print(size, size, 256, (ink, w, h) => { ink.fillStyle = "#FFFFFF"; ink.textAlign = "center"; ink.textBaseline = "middle"; ink.font = `700 ${w * (word.length > 3 ? 0.31 : 0.46)}px "Space Grotesk"`; ink.fillText(word, w / 2, h * 0.54); });
   document.fonts.load('700 40px "Space Grotesk"').then(() => face.redraw());
   return stands(group(plate(size, size, 0.24, size * 0.9, inks, 0.07), at(face, 0, 0, size * 0.45 + 0.012)), size / 2);
 }
-export function tick(inks = INKS.green) {
-  const face = solid(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 56), inks);
+export function tick() {
+  const face = solid(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 56), INKS.green);
   face.rotation.x = Math.PI / 2;
   const [a, b, c] = [[-0.19, 0.0], [-0.05, -0.14], [0.2, 0.15]].map(([x, y]) => new THREE.Vector3(x, y, 0.1));
   const path = new THREE.CurvePath();
@@ -247,9 +249,7 @@ export function piece(side, inks, word) {
   s.closePath();
   const face = print(1.1, 0.8, 256, (ink, w, h) => { ink.fillStyle = "#FFFFFF"; ink.textAlign = "center"; ink.textBaseline = "middle"; ink.font = `700 ${h * 0.6}px "Space Grotesk"`; ink.fillText(word, w / 2, h / 2); });
   document.fonts.load('700 40px "Space Grotesk"').then(() => face.redraw());
-  const g = stands(group(cutout(s, 0.36, inks, 0.04), at(face, side > 0 ? 0 : 0.16, 0, 0.2)), half);
-  g.half = half;
-  return g;
+  return stands(group(cutout(s, 0.36, inks, 0.04), at(face, side > 0 ? 0 : 0.16, 0, 0.2)), half);
 }
 export function pennant() {
   const cloth = new THREE.PlaneGeometry(1, 0.62, 18, 4);

@@ -10,7 +10,7 @@ export const solid = (geometry, inks, options) => new THREE.Mesh(geometry, inks.
 export const at = (object, x = 0, y = 0, z = 0) => { object.position.set(x, y, z); return object; };
 const flat = (color, options = {}) => new THREE.MeshBasicMaterial({ color, ...options });
 export const lathe = (points, inks, segments = 64) => solid(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments), inks);
-export const tube = (points, radius, inks, closed = false) => solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed), points.length * 8, radius, 12, closed), inks);
+export const tube = (points, radius, inks) => solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), points.length * 8, radius, 12), inks);
 
 /** A plate with round corners that faces the eye. */
 export function plate(width, height, radius, depth, inks, bevel = 0.02) {
@@ -24,7 +24,7 @@ export function plate(width, height, radius, depth, inks, bevel = 0.02) {
 }
 
 /** A drawing on a surface: draw(ink, width, height) paints a 2D canvas. */
-export function print(width, height, pixels, draw, options = {}) {
+export function print(width, height, pixels, draw) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(pixels);
   canvas.height = Math.round((pixels * height) / width);
@@ -32,8 +32,8 @@ export function print(width, height, pixels, draw, options = {}) {
   const map = new THREE.CanvasTexture(canvas);
   map.anisotropy = 8;
   map.colorSpace = THREE.NoColorSpace;
-  const part = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, ...options }));
-  part.redraw = (...rest) => { ink.clearRect(0, 0, canvas.width, canvas.height); draw(ink, canvas.width, canvas.height, ...rest); map.needsUpdate = true; };
+  const part = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  part.redraw = () => { ink.clearRect(0, 0, canvas.width, canvas.height); draw(ink, canvas.width, canvas.height); map.needsUpdate = true; };
   part.redraw();
   return part;
 }

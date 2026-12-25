@@ -152,13 +152,14 @@ export class Orbit {
 
   /**
    * look: [x, y] from -1 to 1, where the face points. glance: the same for the eyes alone, which lead the head.
-   * blink: 0 open, 1 closed. happy: 0 to 1. wide: the eye height, 1 at rest. squash: 1 at rest, below 1 flat.
+   * blink: 0 open, 1 closed. happy: 0 to 1. squash: 1 at rest, below 1 flat.
    * tilt: an extra ring tilt in radians. turn: ring turns. moon: the moon angle from its rest place.
    */
-  pose({ at = [0, 0, 0], size = 1, look = [0, 0], glance = [0, 0], blink = 0, happy = 0, wide = 1, squash = 1, lean = 0, tilt = 0, turn = 0, moon = 0, world = DARK, roll = 0 } = {}) {
+  pose({ at = [0, 0, 0], size = 1, look = [0, 0], glance = [0, 0], blink = 0, happy = 0, squash = 1, tilt = 0, turn = 0, moon = 0, world = DARK }) {
     this.group.position.set(...at);
     this.group.scale.setScalar(size);
-    this.group.rotation.set(0, 0, roll);
+    // showFront turns the group on each frame, so each pose starts with no turn.
+    this.group.rotation.set(0, 0, 0);
     this.group.visible = true;
     repaint(this.bodyMaterial, world.body);
     repaint(this.ringMaterial, world.body);
@@ -166,7 +167,6 @@ export class Orbit {
     this.shadow.material.uniforms.shade.value.set(world.body[1]);
     this.planet.value.set(...at, size * Math.min(1, squash));
     this.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
-    this.body.rotation.z = lean;
     this.head.rotation.set(-look[1] * 0.62, look[0] * 0.78, 0, "YXZ");
     this.ring.rotation.set(RING.opening, 0, RING.tilt + tilt + turn * Math.PI * 2);
     const a = MOON.rest + moon;
@@ -187,7 +187,7 @@ export class Orbit {
       } else {
         const x = eye.side * EYE.x + gx;
         const middle = EYE.middle + gy;
-        const half = ((EYE.top - EYE.bottom) / 2) * wide;
+        const half = (EYE.top - EYE.bottom) / 2;
         const line = (s) => [x, middle + half * (1 - 2 * s)];
         eye.draw(line, EYE.radius, [1 + shut * 0.16, 1 - shut * 0.9], [x, middle]);
       }
